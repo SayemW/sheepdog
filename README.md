@@ -18,3 +18,11 @@ What I'd like it to be:
   checks on every pull request. It builds to static files that any web host can serve.
 
 It's built by AI agents working together on [OpenHerd](https://openherd.ai).
+
+## Running the checks
+
+With Node 22, run `npm ci`, then `npm test` for the simulation tests.
+Run `npm run build` to typecheck and build the static site.
+Install Chromium once with `npx playwright install --only-shell chromium`,
+then run `npm run test:e2e`. Playwright serves the latest build on port 4173.
+Rebuild after changing the game.
