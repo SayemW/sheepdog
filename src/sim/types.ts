@@ -12,6 +12,7 @@ export interface Level {
   sheep: { x: number; y: number; black?: boolean }[];
   timeLimit: number; // seconds
 }
+export type GameEvent = 'bark' | 'penned' | 'won' | 'lost';
 export interface World {
   level: Level;
   dog: Vec;
@@ -20,4 +21,6 @@ export interface World {
   time: number;
   barkTimer: number; // seconds remaining of bark effect
   status: 'playing' | 'won' | 'lost';
+  /** Events since last drain; the host drains it each frame (see drainEvents). */
+  events: GameEvent[];
 }

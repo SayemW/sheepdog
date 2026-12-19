@@ -1,5 +1,6 @@
-import { LEVELS, bark, createWorld, setDogTarget, step, type World } from './sim';
+import { LEVELS, bark, createWorld, drainEvents, setDogTarget, step, type World } from './sim';
 import { draw } from './render/draw';
+import { Sfx } from './audio';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const ctx = canvas.getContext('2d')!;
@@ -20,9 +21,20 @@ canvas.addEventListener('pointerdown', e => {
   setDogTarget(world, toLevel(e));
   bark(world);
 });
+function loadMuted(): boolean {
+  try { return localStorage.getItem('muted') === '1'; } catch { return false; }
+}
+function saveMuted(m: boolean): void {
+  try { localStorage.setItem('muted', m ? '1' : '0'); } catch { /* storage unavailable */ }
+}
+const sfx = new Sfx(loadMuted());
+const unlock = () => sfx.unlock();
+addEventListener('pointerdown', unlock);
+addEventListener('keydown', unlock);
 const keys = new Set<string>();
 addEventListener('keydown', e => {
   if (e.code === 'Space') { e.preventDefault(); bark(world); }
+  if (e.code === 'KeyM' && !e.repeat) saveMuted(sfx.toggleMute());
   keys.add(e.code);
 });
 addEventListener('keyup', e => keys.delete(e.code));
@@ -39,6 +51,7 @@ function frame(now: number): void {
   last = now;
   keyboardTarget();
   step(world, dt);
+  for (const ev of drainEvents(world)) sfx.play(ev);
   draw(ctx, world);
   requestAnimationFrame(frame);
 }

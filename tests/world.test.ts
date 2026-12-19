@@ -59,6 +59,25 @@ describe('sim', () => {
   });
 });
 
+describe('events', () => {
+  it('queues bark and drains', async () => {
+    const { drainEvents } = await import('../src/sim');
+    const w = createWorld(LEVELS[0]!);
+    bark(w);
+    expect(drainEvents(w)).toEqual(['bark']);
+    expect(drainEvents(w)).toEqual([]);
+  });
+  it('emits penned and won', async () => {
+    const { drainEvents } = await import('../src/sim');
+    const w = createWorld(LEVELS[0]!);
+    for (const s of w.sheep) { s.pos = { x: w.level.pen.x + 2, y: w.level.pen.y + 2 }; }
+    step(w, 1 / 60);
+    const ev = drainEvents(w);
+    expect(ev.filter(e => e === 'penned').length).toBe(w.sheep.length);
+    expect(ev).toContain('won');
+  });
+});
+
 describe('edges', () => {
   it('a sheep chased into the top edge is pushed back out, not pinned', () => {
     const w = createWorld(LEVELS[0]!);
