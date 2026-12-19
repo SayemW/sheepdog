@@ -1,4 +1,4 @@
-import type { Level, Rect, World } from './types';
+import type { GameEvent, Level, Rect, World } from './types';
 import { clampLen, dist, len, type Vec } from './vec';
 
 export const DOG_SPEED = 140;
@@ -21,6 +21,7 @@ export function createWorld(level: Level, seed = 1): World {
     time: 0,
     barkTimer: 0,
     status: 'playing',
+    events: [],
   };
 }
 
@@ -28,7 +29,12 @@ export const inRect = (p: Vec, r: Rect, pad = 0): boolean =>
   p.x >= r.x - pad && p.x <= r.x + r.w + pad && p.y >= r.y - pad && p.y <= r.y + r.h + pad;
 
 export function bark(w: World): void {
-  if (w.status === 'playing') w.barkTimer = BARK_DURATION;
+  if (w.status === 'playing') { w.barkTimer = BARK_DURATION; w.events.push('bark'); }
+}
+
+/** Returns and clears the queued events. */
+export function drainEvents(w: World): GameEvent[] {
+  return w.events.splice(0);
 }
 
 export function setDogTarget(w: World, p: Vec): void {
@@ -109,11 +115,11 @@ export function step(w: World, dt: number): void {
     s.pos.y = Math.min(Math.max(s.pos.y, SHEEP_RADIUS), level.height - SHEEP_RADIUS);
     pushOutOfFences(s.pos, level.fences);
 
-    if (inRect(s.pos, level.pen)) s.penned = true;
+    if (inRect(s.pos, level.pen)) { s.penned = true; w.events.push('penned'); }
   }
 
-  if (w.sheep.every(s => s.penned)) w.status = 'won';
-  else if (w.time >= level.timeLimit) w.status = 'lost';
+  if (w.sheep.every(s => s.penned)) { w.status = 'won'; w.events.push('won'); }
+  else if (w.time >= level.timeLimit) { w.status = 'lost'; w.events.push('lost'); }
 }
 
 export const speed = (v: Vec): number => len(v);
