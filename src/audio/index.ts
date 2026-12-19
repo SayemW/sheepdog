@@ -33,6 +33,7 @@ export class Sfx {
     if (e === 'bark') this.bark();
     else if (e === 'penned') this.bleat();
     else if (e === 'won') this.jingle([523, 659, 784, 1047], 0.14);
+    else if (e === 'wolf') this.howl();
     else if (e === 'lost') this.jingle([392, 330, 262, 196], 0.22, 'sawtooth');
   }
 
@@ -51,6 +52,11 @@ export class Sfx {
   private bark(): void {
     this.tone(420, 0, 0.12, 'square', 0.5, 180);
     this.tone(360, 0.14, 0.1, 'square', 0.35, 160);
+  }
+
+  private howl(): void {
+    this.tone(280, 0, 1.2, 'sine', 0.35, 520);
+    this.tone(520, 1.2, 0.9, 'sine', 0.3, 330);
   }
 
   private bleat(): void {
