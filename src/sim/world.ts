@@ -1,3 +1,4 @@
+import { stepWolf, wolfFear } from './wolf';
 import type { GameEvent, Level, Rect, World } from './types';
 import { clampLen, dist, len, type Vec } from './vec';
 
@@ -74,6 +75,8 @@ export function step(w: World, dt: number): void {
   w.dog.x = Math.min(Math.max(w.dog.x, 0), level.width);
   w.dog.y = Math.min(Math.max(w.dog.y, 0), level.height);
 
+  stepWolf(w, dt, BARK_RADIUS);
+  if (w.wolf) pushOutOfFences(w.wolf, level.fences);
   const free = w.sheep.filter(s => !s.penned);
   for (const s of w.sheep) {
     if (s.penned) continue;
@@ -96,6 +99,12 @@ export function step(w: World, dt: number): void {
         fy += (fy >= 0 ? 1 : -1) * Math.abs(fx); fx = 0;
       }
       ax += fx; ay += fy;
+    }
+
+    if (w.wolf) {
+      const flee = wolfFear(s.pos, w.wolf);
+      ax += flee.x;
+      ay += flee.y;
     }
 
     // flocking: cohesion toward neighbours, separation from close ones

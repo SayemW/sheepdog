@@ -24,6 +24,19 @@ export function draw(ctx: CanvasRenderingContext2D, w: World): void {
     ctx.fillRect(x + (s.vel.x < 0 ? -5 : 3), y - 2, 2, 3);
   }
 
+  if (w.wolf) {
+    const x = Math.round(w.wolf.x), y = Math.round(w.wolf.y);
+    ctx.fillStyle = "#262335";
+    ctx.fillRect(x - 6, y - 4, 12, 9);
+    ctx.fillRect(x - 6, y - 7, 3, 3);
+    ctx.fillRect(x + 3, y - 7, 3, 3);
+    ctx.fillStyle = "#ffb436";
+    ctx.fillRect(x - 4, y - 2, 2, 2);
+    ctx.fillRect(x + 2, y - 2, 2, 2);
+    ctx.font = "10px monospace";
+    ctx.fillText("Wolf! Bark nearby (Space or tap)", 4, 23);
+  }
+
   const dx = Math.round(w.dog.x), dy = Math.round(w.dog.y);
   if (w.barkTimer > 0) {
     ctx.strokeStyle = 'rgba(255,255,255,0.5)';

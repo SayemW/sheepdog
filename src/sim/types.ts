@@ -12,10 +12,11 @@ export interface Level {
   sheep: { x: number; y: number; black?: boolean }[];
   timeLimit: number; // seconds
 }
-export type GameEvent = 'bark' | 'penned' | 'won' | 'lost';
+export type GameEvent = 'wolf' | 'bark' | 'penned' | 'won' | 'lost';
 export interface World {
   level: Level;
   dog: Vec;
+  wolf?: Vec | null; // absent before dusk, null once driven away
   dogTarget: Vec;
   sheep: Sheep[];
   time: number;
