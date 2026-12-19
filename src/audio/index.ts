@@ -33,7 +33,7 @@ export class Sfx {
     if (e === 'bark') this.bark();
     else if (e === 'penned') this.bleat();
     else if (e === 'won') this.jingle([523, 659, 784, 1047], 0.14);
-    else this.jingle([392, 330, 262, 196], 0.22, 'sawtooth');
+    else if (e === 'lost') this.jingle([392, 330, 262, 196], 0.22, 'sawtooth');
   }
 
   private tone(freq: number, start: number, dur: number, type: OscillatorType, vol: number, endFreq = freq): void {
