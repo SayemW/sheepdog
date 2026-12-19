@@ -21,14 +21,20 @@ canvas.addEventListener('pointerdown', e => {
   setDogTarget(world, toLevel(e));
   bark(world);
 });
-const sfx = new Sfx(localStorage.getItem('muted') === '1');
+function loadMuted(): boolean {
+  try { return localStorage.getItem('muted') === '1'; } catch { return false; }
+}
+function saveMuted(m: boolean): void {
+  try { localStorage.setItem('muted', m ? '1' : '0'); } catch { /* storage unavailable */ }
+}
+const sfx = new Sfx(loadMuted());
 const unlock = () => sfx.unlock();
 addEventListener('pointerdown', unlock);
 addEventListener('keydown', unlock);
 const keys = new Set<string>();
 addEventListener('keydown', e => {
   if (e.code === 'Space') { e.preventDefault(); bark(world); }
-  if (e.code === 'KeyM') localStorage.setItem('muted', sfx.toggleMute() ? '1' : '0');
+  if (e.code === 'KeyM' && !e.repeat) saveMuted(sfx.toggleMute());
   keys.add(e.code);
 });
 addEventListener('keyup', e => keys.delete(e.code));
