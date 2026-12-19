@@ -58,3 +58,16 @@ describe('sim', () => {
     expect(w.dog.x).toBeGreaterThan(100);
   });
 });
+
+describe('edges', () => {
+  it('a sheep chased into the top edge is pushed back out, not pinned', () => {
+    const w = createWorld(LEVELS[0]!);
+    const s = w.sheep[0]!;
+    s.pos = { x: 100, y: 6 };
+    w.dog = { x: 100, y: 30 };
+    w.dogTarget = { ...w.dog };
+    w.sheep = [s];
+    run(w, 3);
+    expect(s.pos.y).toBeGreaterThan(14);
+  });
+});

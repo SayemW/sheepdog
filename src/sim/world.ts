@@ -8,6 +8,8 @@ export const DOG_FEAR_RADIUS = 70;
 export const BARK_RADIUS = 130;
 export const BARK_DURATION = 0.4;
 export const SHEEP_RADIUS = 5;
+export const EDGE_MARGIN = 25;
+export const EDGE_PUSH = 300;
 
 export function createWorld(level: Level, seed = 1): World {
   void seed;
@@ -77,8 +79,17 @@ export function step(w: World, dt: number): void {
     let panic = 0;
     if (dd < fear && dd > 0.001) {
       panic = 1 - dd / fear;
-      ax += ((s.pos.x - w.dog.x) / dd) * panic * FLEE_SPEED * 4;
-      ay += ((s.pos.y - w.dog.y) / dd) * panic * FLEE_SPEED * 4;
+      let fx = ((s.pos.x - w.dog.x) / dd) * panic * FLEE_SPEED * 4;
+      let fy = ((s.pos.y - w.dog.y) / dd) * panic * FLEE_SPEED * 4;
+      // fleeing into a wall: slide along it instead of getting pinned
+      const m = EDGE_MARGIN;
+      if ((fy < 0 && s.pos.y < m) || (fy > 0 && s.pos.y > level.height - m)) {
+        fx += (fx >= 0 ? 1 : -1) * Math.abs(fy); fy = 0;
+      }
+      if ((fx < 0 && s.pos.x < m) || (fx > 0 && s.pos.x > level.width - m)) {
+        fy += (fy >= 0 ? 1 : -1) * Math.abs(fx); fx = 0;
+      }
+      ax += fx; ay += fy;
     }
 
     // flocking: cohesion toward neighbours, separation from close ones
@@ -96,6 +107,13 @@ export function step(w: World, dt: number): void {
       ax += (cx / n - s.pos.x) * 0.4;
       ay += (cy / n - s.pos.y) * 0.4;
     }
+
+    // keep away from the field edges so the flock doesn't get pinned there
+    const m = EDGE_MARGIN, lw = level.width, lh = level.height;
+    if (s.pos.x < m) ax += (1 - s.pos.x / m) * EDGE_PUSH;
+    if (s.pos.x > lw - m) ax -= (1 - (lw - s.pos.x) / m) * EDGE_PUSH;
+    if (s.pos.y < m) ay += (1 - s.pos.y / m) * EDGE_PUSH;
+    if (s.pos.y > lh - m) ay -= (1 - (lh - s.pos.y) / m) * EDGE_PUSH;
 
     // damping, then limit speed
     s.vel.x = (s.vel.x + ax * dt) * 0.92;
