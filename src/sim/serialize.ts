@@ -22,7 +22,9 @@ const num = (v: unknown, min: number, max: number): number => {
 const rect = (v: unknown, lw: number, lh: number): Rect => {
   const r = v as Rect;
   if (!r || typeof r !== 'object') throw new Error('bad rect');
-  return { x: num(r.x, 0, lw), y: num(r.y, 0, lh), w: num(r.w, 1, lw), h: num(r.h, 1, lh) };
+  const out = { x: num(r.x, 0, lw), y: num(r.y, 0, lh), w: num(r.w, 1, lw), h: num(r.h, 1, lh) };
+  if (out.x + out.w > lw || out.y + out.h > lh) throw new Error('rect outside field');
+  return out;
 };
 
 export function encodeLevel(l: Level): string {
